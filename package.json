@@ -1,10 +1,13 @@
 {
   "name": "web-ppdb",
   "version": "1.0.0",
-  "description": "Sistem Informasi PPDB Online dengan Backend Node.js & SQLite",
+  "description": "Sistem Informasi PPDB Online dengan Backend TiDB & Vercel",
   "main": "server.js",
   "scripts": {
     "start": "node --no-warnings server.js",
     "dev": "node --no-warnings server.js --open"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.5"
   }
 }
