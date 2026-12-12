@@ -1,0 +1,141 @@
+/* ==========================================================================
+   RESPONSIVE DESIGN BREAKPOINTS
+   Mobile, Tablet, and Desktop adaptivity
+   ========================================================================== */
+
+/* Mobile backdrop for drawer */
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 95;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+}
+
+/* Tablet & Mobile Screens (<= 1024px) */
+@media (max-width: 1024px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .app-sidebar {
+        transform: translateX(-100%);
+        box-shadow: none;
+    }
+
+    .app-sidebar.open {
+        transform: translateX(0);
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .app-main {
+        margin-left: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .sidebar-toggle-btn {
+        display: inline-flex;
+    }
+
+    .app-topbar {
+        padding: 0 20px;
+    }
+
+    .page-container {
+        padding: 20px;
+    }
+}
+
+/* Mobile Screens (<= 768px) */
+@media (max-width: 768px) {
+    .metrics-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .metric-card {
+        padding: 16px;
+    }
+
+    .metric-value {
+        font-size: 26px;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .page-header-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .page-header-actions .btn {
+        flex: 1;
+    }
+
+    .filter-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-group-left {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-input-box {
+        max-width: none;
+        width: 100%;
+    }
+
+    .modal-dialog {
+        max-width: 100%;
+        margin: 10px;
+        max-height: 95vh;
+    }
+
+    .modal-body {
+        padding: 16px;
+    }
+
+    .cert-signatures {
+        flex-direction: column;
+        gap: 24px;
+        align-items: center;
+    }
+
+    .cert-sign-col {
+        width: 100%;
+    }
+
+    .topbar-right .topbar-date {
+        display: none;
+    }
+}
+
+/* Small Smartphone (<= 480px) */
+@media (max-width: 480px) {
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .academic-badge span {
+        display: none;
+    }
+
+    .auth-box {
+        padding: 24px 20px;
+    }
+}

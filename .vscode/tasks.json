@@ -1,0 +1,41 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Jalankan Server PPDB (Backend + Database + Frontend)",
+            "type": "shell",
+            "command": "node --no-warnings server.js",
+            "isBackground": true,
+            "problemMatcher": {
+                "pattern": {
+                    "regexp": "^.*$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^.*Menjalankan.*|.*Server aktif.*$",
+                    "endsPattern": "^.*Server aktif.*$"
+                }
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Jalankan Server & Buka Browser",
+            "type": "shell",
+            "command": "node --no-warnings server.js --open",
+            "isBackground": true,
+            "problemMatcher": {
+                "pattern": {
+                    "regexp": "^.*$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^.*Server aktif.*$",
+                    "endsPattern": "^.*Server aktif.*$"
+                }
+            }
+        }
+    ]
+}

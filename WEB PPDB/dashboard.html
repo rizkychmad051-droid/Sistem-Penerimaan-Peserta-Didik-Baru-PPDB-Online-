@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistem PPDB Online SMAN 01 Nusantara</title>
+    <meta name="description" content="Sistem Informasi Penerimaan Peserta Didik Baru (PPDB) Online - Panel Administrasi Panitia Sekolah.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+
+    <!-- Ambient Glowing Orbs Background -->
+    <div class="bg-ambient-orb orb-1"></div>
+    <div class="bg-ambient-orb orb-2"></div>
+    <div class="bg-ambient-orb orb-3"></div>
+
+    <!-- ====================================================================
+         1. AUTH VIEW (LOGIN ADMIN)
+         ==================================================================== -->
+    <div id="authContainer" class="auth-container" style="display: none;">
+        <div class="auth-box glass-card">
+            <div class="auth-header">
+                <div class="auth-logo-badge">🎓</div>
+                <h1 class="auth-title">PPDB SMAN 01</h1>
+                <p class="auth-subtitle">Panel Administrasi Panitia Penerimaan Siswa Baru</p>
+            </div>
+
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label class="form-label" for="loginEmail">Email / Username Panitia</label>
+                    <input type="text" id="loginEmail" class="form-control" placeholder="admin@ppdb.sch.id" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="loginPassword">Kata Sandi</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; font-size: 13px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-muted);">
+                        <input type="checkbox" id="rememberMe" checked style="accent-color: var(--primary);">
+                        Ingat sesi saya
+                    </label>
+                    <a href="javascript:void(0)" onclick="alert('Silakan hubungi administrator pusat IT sekolah untuk reset kredensial panitia.')" style="color: #60a5fa;">Lupa sandi?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 14px;">
+                    Masuk ke Panel Admin
+                </button>
+            </form>
+
+            <div class="auth-demo-badge">
+                <div>
+                    <strong>Akun Demo Pengujian:</strong><br>
+                    <span>admin@ppdb.sch.id / admin123</span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" id="btnDemoFill" class="btn-demo-fill" title="Isi email dan password otomatis">
+                        Isi Form
+                    </button>
+                    <button type="button" id="btnQuickLogin" class="btn-demo-fill" style="background: var(--primary); color: #ffffff; border-color: var(--primary);" title="Langsung masuk ke dashboard">
+                        ⚡ Masuk Langsung
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================
+         2. APP SHELL (SIDEBAR, TOPBAR, MAIN CONTAINER)
+         ==================================================================== -->
+    <div id="appWrapper" class="app-wrapper">
+
+        <!-- Mobile Drawer Overlay -->
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="appSidebar" class="app-sidebar glass-panel">
+            <div class="sidebar-brand">
+                <div class="brand-icon">🎓</div>
+                <div class="brand-info">
+                    <h2>PPDB SMAN 01</h2>
+                    <span>Admin Panitia</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-label">Menu Utama</div>
+                
+                <a href="#dashboard" class="nav-link active" data-view="dashboard">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="#pendaftar" class="nav-link" data-view="pendaftar">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <span>Data Tabel (Master)</span>
+                    <span id="badgeTotalNav" class="nav-badge">35</span>
+                </a>
+
+                <a href="#form" class="nav-link" data-view="form">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    <span>Form (Input/Edit)</span>
+                </a>
+
+                <a href="#laporan" class="nav-link" data-view="laporan">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Laporan / Detail</span>
+                </a>
+
+                <div class="nav-label">Fitur Lanjutan</div>
+
+                <a href="#verifikasi" class="nav-link" data-view="verifikasi">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Verifikasi Berkas</span>
+                    <span id="badgePendingNav" class="nav-badge warning">5</span>
+                </a>
+
+                <a href="#seleksi" class="nav-link" data-view="seleksi">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span>Seleksi & Ranking</span>
+                </a>
+
+                <a href="#pengumuman" class="nav-link" data-view="pengumuman">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+                    <span>Pengumuman Lulus</span>
+                </a>
+
+                <div class="nav-label">Sistem</div>
+
+                <a href="#pengaturan" class="nav-link" data-view="pengaturan">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span>Pengaturan Kuota</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-snippet">
+                    <img id="sidebarUserAvatar" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80" alt="Avatar" class="user-avatar">
+                    <div class="user-meta">
+                        <div id="sidebarUserName" class="user-name">Hj. Ratna Indrayani</div>
+                        <div id="sidebarUserRole" class="user-role">Ketua Panitia</div>
+                    </div>
+                    <button type="button" id="btnLogout" class="btn-logout" title="Keluar">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="app-main">
+            <!-- Sticky Topbar -->
+            <header class="app-topbar glass-panel">
+                <div class="topbar-left">
+                    <button type="button" id="btnToggleSidebar" class="sidebar-toggle-btn" title="Toggle Sidebar">
+                        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    <div class="breadcrumb-trail">
+                        <span>Admin Panitia</span>
+                        <span>/</span>
+                        <span id="breadcrumbCurrent" class="active">Dashboard Ringkasan</span>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="academic-badge">
+                        <div class="pulse-dot"></div>
+                        <span>T.A. 2026/2027 • Status: PPDB Dibuka</span>
+                    </div>
+                    <div id="topbarDate" class="topbar-date">Rabu, 24 Juni 2026</div>
+                </div>
+            </header>
+
+            <!-- Page Views Container -->
+            <div class="page-container">
+
+                <!-- VIEW 1: DASHBOARD -->
+                <section id="view-dashboard" class="view-section active">
+                    <div class="page-header">
+                        <div class="page-header-title">
+                            <h1>Dashboard PPDB</h1>
+                            <p>Ringkasan statistik real-time, aktivitas calon siswa, dan status kuota jalur pendaftaran.</p>
+                        </div>
+                        <div class="page-header-actions">
+                            <button class="btn btn-primary" onclick="openAddStudentFormPage()">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                + Tambah Pendaftar
+                            </button>
+                            <button class="btn btn-glass" onclick="window.ppdbStore.exportCSV()">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                Ekspor CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 5 Metric Cards Sesuai Brief -->
+                    <div class="metrics-grid">
+                        <div class="metric-card total glass-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Total Pendaftar</span>
+                                <div class="metric-icon-box">👨‍🎓</div>
+                            </div>
+                            <div id="statTotalPendaftar" class="metric-value">350</div>
+                            <div class="metric-subtitle">Seluruh berkas masuk</div>
+                        </div>
+
+                        <div class="metric-card verified glass-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Terverifikasi</span>
+                                <div class="metric-icon-box">✅</div>
+                            </div>
+                            <div id="statTerverifikasi" class="metric-value">280</div>
+                            <div class="metric-subtitle">Dokumen dinyatakan sah</div>
+                        </div>
+
+                        <div class="metric-card pending glass-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Menunggu Verifikasi</span>
+                                <div class="metric-icon-box">⏳</div>
+                            </div>
+                            <div id="statMenungguVerifikasi" class="metric-value">50</div>
+                            <div class="metric-subtitle">Perlu ditinjau panitia</div>
+                        </div>
+
+                        <div class="metric-card rejected glass-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Berkas Ditolak</span>
+                                <div class="metric-icon-box">❌</div>
+                            </div>
+                            <div id="statDitolak" class="metric-value">20</div>
+                            <div class="metric-subtitle">Tidak memenuhi kriteria</div>
+                        </div>
+
+                        <div class="metric-card accepted glass-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Diterima (Lulus)</span>
+                                <div class="metric-icon-box">🎓</div>
+                            </div>
+                            <div id="statDiterima" class="metric-value">200</div>
+                            <div class="metric-subtitle">Masuk batas kuota</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-card glass-card">
+                            <div class="chart-header">
+                                <div class="chart-title">📈 Grafik Tren Pendaftaran Harian</div>
+                                <span style="font-size: 12px; color: var(--text-muted);">Periode Juni 2026</span>
+                            </div>
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="chartTrendPendaftaran"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card glass-card">
+                            <div class="chart-header">
+                                <div class="chart-title">🎯 Proporsi Jalur Seleksi</div>
+                                <span style="font-size: 12px; color: var(--text-muted);">4 Jalur Utama</span>
+                            </div>
+                            <div class="chart-canvas-wrapper">
+                                <canvas id="chartDistribusiJalur"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kuota Progress Bars -->
+                    <div class="quota-progress-section glass-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h3 style="font-size: 16px;">Kapasitas & Alokasi Kuota Jalur PPDB</h3>
+                            <button class="btn btn-glass btn-sm" onclick="navigateTo('pengaturan')">Ubah Kuota</button>
+                        </div>
+                        <div id="quotaBarsContainer" class="quota-grid">
+                            <!-- Injected by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Pendaftar Terbaru Table Sesuai Brief -->
+                    <div class="table-card glass-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--glass-border);">
+                            <h3 style="font-size: 16px;">📋 Pendaftar Terbaru</h3>
+                            <button class="btn btn-glass btn-sm" onclick="navigateTo('pendaftar')">Lihat Semua Data ➔</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Calon Siswa</th>
+                                        <th>Jalur</th>
+                                        <th>Skor Akhir</th>
+                                        <th>Status Berkas</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentApplicantsTableBody">
+                                    <!-- Injected by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: DATA PENDAFTAR -->
+                <section id="view-pendaftar" class="view-section">
+                    <div class="page-header">
+                        <div class="page-header-title">
+                            <h1>Data Pendaftar PPDB</h1>
+                            <p>Kelola seluruh pendaftaran calon siswa: Tambah, Edit, Detail, Hapus, Filter, dan Pencarian.</p>
+                        </div>
+                        <div class="page-header-actions">
+                            <button class="btn btn-primary" id="btnAddPendaftar">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                + Tambah Pendaftar
+                            </button>
+                            <button class="btn btn-glass" id="btnExportCSVPendaftar">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                Unduh CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Toolbar Filters -->
+                    <div class="filter-toolbar">
+                        <div class="filter-group-left">
+                            <div class="search-input-box">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                <input type="text" id="pendaftarSearchInput" placeholder="Cari nama, NISN, atau sekolah...">
+                            </div>
+
+                            <select id="pendaftarJalurFilter" class="custom-select">
+                                <option value="Semua">Semua Jalur</option>
+                                <option value="Zonasi">Jalur Zonasi</option>
+                                <option value="Prestasi">Jalur Prestasi</option>
+                                <option value="Afirmasi">Jalur Afirmasi</option>
+                                <option value="Perpindahan">Jalur Perpindahan Tugas</option>
+                            </select>
+
+                            <select id="pendaftarStatusFilter" class="custom-select">
+                                <option value="Semua">Semua Status Berkas</option>
+                                <option value="Terverifikasi">Terverifikasi</option>
+                                <option value="Menunggu">Menunggu Verifikasi</option>
+                                <option value="Ditolak">Ditolak</option>
+                            </select>
+
+                            <select id="pendaftarSortFilter" class="custom-select">
+                                <option value="latest">Urutkan: Terbaru</option>
+                                <option value="oldest">Urutkan: Terlama</option>
+                                <option value="score_desc">Urutkan: Skor Tertinggi</option>
+                                <option value="distance_asc">Urutkan: Jarak Terdekat</option>
+                                <option value="name_asc">Urutkan: Nama A-Z</option>
+                            </select>
+                        </div>
+
+                        <div id="pendaftarTotalCount" style="font-size: 13px; color: var(--text-muted); font-weight: 600;">
+                            35 Calon Siswa Ditemukan
+                        </div>
+                    </div>
+
+                    <!-- Data Table -->
+                    <div class="table-card glass-card">
+                        <div class="table-responsive">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>No. Daftar</th>
+                                        <th>Nama Lengkap</th>
+                                        <th>Asal Sekolah</th>
+                                        <th>Jalur</th>
+                                        <th>Nilai / Skor</th>
+                                        <th>Status Berkas</th>
+                                        <th>Status Seleksi</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pendaftarTableBody">
+                                    <!-- Injected by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="table-footer">
+                            <div>Menampilkan 8 data per halaman</div>
+                            <div id="pendaftarPagination" class="pagination-controls">
+                                <!-- Injected by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: FORM (INPUT / EDIT) DENGAN VALIDASI JAVASCRIPT -->
+                <section id="view-form" class="view-section">
+                    <div class="page-header">
+                        <div class="page-header-title">
+                            <h1 id="formSectionTitle">Form Input Data Calon Siswa</h1>
+                            <p id="formSectionSubtitle">Tambah data calon siswa baru atau perbarui data. Dilengkapi validasi ketat di sisi client menggunakan JavaScript (pemeriksaan kolom kosong, format NISN/NIK/HP, dan angka negatif).</p>
+                        </div>
+                        <div class="page-header-actions">
+                            <button type="button" class="btn btn-glass" onclick="navigateTo('pendaftar')">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                                Lihat Data Tabel
+                            </button>
+                            <button type="button" class="btn btn-glass" id="btnResetFormView">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                Bersihkan Form
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Toolbar Khusus Pengujian Validasi JavaScript untuk Dosen/Penilai -->
+                    <div class="validation-test-bar">
+                        <span class="test-title">🧪 Uji Validasi JavaScript:</span>
+                        <button type="button" class="btn-test btn-test-danger" id="btnTestEmpty" title="Kosongkan form dan klik submit untuk menguji deteksi kolom kosong">
+                            ⚠️ Coba Kirim Kosong
+                        </button>
+                        <button type="button" class="btn-test btn-test-warning" id="btnTestNegative" title="Isi jarak=-500 dan nilai=-15 untuk menguji penolakan angka negatif">
+                            ❌ Coba Angka Negatif
+                        </button>
+                        <button type="button" class="btn-test btn-test-info" id="btnTestBadFormat" title="Isi NISN mengandung huruf dan nomor telepon tidak valid untuk menguji format salah">
+                            🚫 Coba Format Salah
+                        </button>
+                        <button type="button" class="btn-test btn-test-success" id="btnTestValid" title="Isi otomatis dengan data siswa yang 100% valid">
+                            ✨ Isi Data Valid
+                        </button>
+                    </div>
+
+                    <!-- Alert Box Ringkasan Error Validasi -->
+                    <div id="formViewErrorSummary" class="form-error-summary" style="display: none;">
+                        <h4>
+                            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <span id="formViewErrorCount">Terdapat kesalahan validasi data:</span>
+                        </h4>
+                        <ul id="formViewErrorList">
+                            <!-- Injected by JavaScript -->
+                        </ul>
+                    </div>
+
+                    <!-- Form Card Utama -->
+                    <div class="glass-card" style="padding: 28px; max-width: 900px; margin: 0 auto;">
+                        <form id="pageStudentForm" novalidate>
+                            <input type="hidden" id="pageInputEditId" value="">
+
+                            <!-- Bagian 1: Identitas Pribadi -->
+                            <div style="border-bottom: 1px solid var(--glass-border-light); padding-bottom: 20px; margin-bottom: 20px;">
+                                <h3 style="font-size: 16px; color: var(--accent-cyan); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                                    <span>👤 1. Identitas Pribadi Calon Siswa</span>
+                                </h3>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="pageInputNama">Nama Lengkap Siswa <span style="color: #fb7185;">*</span></label>
+                                        <input type="text" id="pageInputNama" class="form-control" placeholder="Contoh: Muhammad Rizky Pratama">
+                                        <div class="form-error" id="err-pageInputNama">Nama lengkap siswa wajib diisi minimal 3 huruf.</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="pageInputJk">Jenis Kelamin <span style="color: #fb7185;">*</span></label>
+                                        <select id="pageInputJk" class="form-control">
+                                            <option value="Laki-laki">Laki-laki</option>
+                                            <option value="Perempuan">Perempuan</option>
+                                        </select>
+                                        <div class="form-error" id="err-pageInputJk">Pilih jenis kelamin siswa.</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="pageInputNisn">NISN (10 Digit Angka) <span style="color: #fb7185;">*</span></label>
+                                        <input type="text" id="pageInputNisn" class="form-control" placeholder="Contoh: 0081234567" maxlength="10">
+                                        <div class="form-error" id="err-pageInputNisn">NISN wajib tepat 10 digit angka!</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="pageInputNik">NIK Kependudukan (16 Digit)</label>
+                                        <input type="text" id="pageInputNik" class="form-control" placeholder="Contoh: 3171012304080001" maxlength="16">
+                                        <div class="form-error" id="err-pageInputNik">Jika diisi, NIK harus 16 digit angka!</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="pageInputTempatLahir">Tempat Lahir</label>
+                                        <input type="text" id="pageInputTempatLahir" class="form-control" placeholder="Jakarta">
+                                        <div class="form-error" id="err-pageInputTempatLahir"></div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="pageInputTanggalLahir">Tanggal Lahir</label>
+                                        <input type="date" id="pageInputTanggalLahir" class="form-control">
+                                        <div class="form-error" id="err-pageInputTanggalLahir">Tanggal lahir tidak boleh di masa depan!</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bagian 2: Pendaftaran & Nilai Akademik -->
+                            <div style="border-bottom: 1px solid var(--glass-border-light); padding-bottom: 20px; margin-bottom: 20px;">
+                                <h3 style="font-size: 16px; color: var(--accent-cyan); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                                    <span>🎓 2. Pendaftaran & Nilai Seleksi</span>
+                                </h3>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="pageInputAsalSekolah">Asal Sekolah SMP/MTs <span style="color: #fb7185;">*</span></label>
+                                        <input type="text" id="pageInputAsalSekolah" class="form-control" placeholder="Contoh: SMP Negeri 1 Jakarta">
+                                        <div class="form-error" id="err-pageInputAsalSekolah">Asal sekolah wajib diisi!</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="pageInputJalur">Jalur Pendaftaran <span style="color: #fb7185;">*</span></label>
+                                        <select id="pageInputJalur" class="form-control">
+                                            <option value="Zonasi">Zonasi (Berdasarkan Jarak Domisili)</option>
+                                            <option value="Prestasi">Prestasi (Rapor & Sertifikat Lomba)</option>
+                                            <option value="Afirmasi">Afirmasi (KIP / PKH / DTKS)</option>
+                                            <option value="Perpindahan">Perpindahan Tugas Orang Tua</option>
+                                        </select>
+                                        <div class="form-error" id="err-pageInputJalur">Pilih jalur pendaftaran.</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="pageInputJarak">Jarak Rumah ke Sekolah (Meter) <span style="color: #fb7185;">*</span></label>
+                                        <input type="number" id="pageInputJarak" class="form-control" placeholder="Contoh: 450">
+                                        <div class="form-error" id="err-pageInputJarak">Jarak tidak boleh negatif (&lt; 0) atau 0!</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="pageInputNilaiRapor">Nilai Rata-rata Rapor (0.00 - 100.00) <span style="color: #fb7185;">*</span></label>
+                                        <input type="number" id="pageInputNilaiRapor" class="form-control" step="0.01" placeholder="Contoh: 88.50">
+                                        <div class="form-error" id="err-pageInputNilaiRapor">Nilai rapor harus 0 - 100, tidak boleh angka negatif!</div>
+                                    </div>
+                                    <div class="form-group" id="pageGroupNilaiPrestasi" style="display: none;">
+                                        <label class="form-label" for="pageInputNilaiPrestasi">Bobot Sertifikat Prestasi (0.0 - 10.0)</label>
+                                        <input type="number" id="pageInputNilaiPrestasi" class="form-control" step="0.5" placeholder="Contoh: 5.0">
+                                        <div class="form-error" id="err-pageInputNilaiPrestasi">Bobot prestasi tidak boleh negatif atau lebih dari 10!</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bagian 3: Kontak & Orang Tua -->
+                            <div style="margin-bottom: 28px;">
+                                <h3 style="font-size: 16px; color: var(--accent-cyan); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                                    <span>📞 3. Kontak & Domisili Orang Tua</span>
+                                </h3>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="pageInputTelepon">No. WhatsApp / Handphone <span style="color: #fb7185;">*</span></label>
+                                        <input type="text" id="pageInputTelepon" class="form-control" placeholder="Contoh: 081234567890">
+                                        <div class="form-error" id="err-pageInputTelepon">Format nomor HP salah! Harus diawali 08/628 (10-14 digit).</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="pageInputNamaOrtu">Nama Orang Tua / Wali <span style="color: #fb7185;">*</span></label>
+                                        <input type="text" id="pageInputNamaOrtu" class="form-control" placeholder="Nama Ayah / Ibu / Wali">
+                                        <div class="form-error" id="err-pageInputNamaOrtu">Nama orang tua wajib diisi!</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="pageInputPekerjaanOrtu">Pekerjaan Orang Tua</label>
+                                        <input type="text" id="pageInputPekerjaanOrtu" class="form-control" placeholder="PNS / Swasta / Wiraswasta">
+                                        <div class="form-error" id="err-pageInputPekerjaanOrtu"></div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="pageInputAlamat">Alamat Lengkap Sesuai KK <span style="color: #fb7185;">*</span></label>
+                                    <textarea id="pageInputAlamat" class="form-control" rows="2" placeholder="Jl. Teuku Umar No. 12, RT 02 / RW 05, Menteng, Jakarta Pusat"></textarea>
+                                    <div class="form-error" id="err-pageInputAlamat">Alamat domisili sesuai KK wajib diisi minimal 8 karakter!</div>
+                                </div>
+                            </div>
+
+                            <!-- Tombol Aksi Simpan -->
+                            <div style="display: flex; gap: 12px; align-items: center; justify-content: flex-end; padding-top: 16px; border-top: 1px solid var(--glass-border-light);">
+                                <button type="button" class="btn btn-glass" onclick="navigateTo('pendaftar')">
+                                    Batal
+                                </button>
+                                <button type="submit" id="pageBtnSubmit" class="btn btn-primary" style="padding: 12px 28px; font-size: 14px; font-weight: 700;">
+                                    💾 Simpan Data Calon Siswa
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: VERIFIKASI BERKAS -->
+                <section id="view-verifikasi" class="view-section">
+                    <div class="page-header">
+                        <div class="page-header-title">
+                            <h1>Verifikasi Berkas Calon Siswa</h1>
+                            <p>Periksa keabsahan dokumen persyaratan (KK, Akta, Ijazah, KIP, Sertifikat Prestasi).</p>
+                        </div>
+                        <div class="page-header-actions">
+                            <div id="verifikasiCount" style="font-size: 13px; color: var(--text-muted); font-weight: 600;">
+                                Menunggu Verifikasi
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Tabs Status Verifikasi -->
+                    <div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <button class="btn btn-glass verif-filter-tab active" data-filter="Menunggu">
+                            ⏳ Menunggu Verifikasi
+                        </button>
+                        <button class="btn btn-glass verif-filter-tab" data-filter="Terverifikasi">
+                            ✅ Terverifikasi
+                        </button>
+                        <button class="btn btn-glass verif-filter-tab" data-filter="Ditolak">
+                            ❌ Ditolak
+                        </button>
+                        <button class="btn btn-glass verif-filter-tab" data-filter="Semua">
+                            Semua Status
+                        </button>
+                    </div>
+
+                    <!-- Table Verifikasi -->
+                    <div class="table-card glass-card">
+                        <div class="table-responsive">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Calon Siswa</th>
+                                        <th>Jalur</th>
+                                        <th>Asal Sekolah & Jarak</th>
+                                        <th>Status Berkas</th>
+                                        <th>Catatan Verifikasi</th>
+                                        <th>Tindakan Panitia</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="verifikasiTableBody">
+                                    <!-- Injected by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: SELEKSI & RANKING -->
+                <section id="view-seleksi" class="view-section">
+                    <div class="page-header">
+                        <div class="page-header-title">
+                            <h1>Seleksi & Perangkingan PPDB</h1>
+                            <p>Sistem perangkingan otomatis berdasarkan aturan jalur (jarak zonasi & bobot skor nilai rapor/prestasi).</p>
+                        </div>
+                        <div class="page-header-actions">
+                            <button class="btn btn-primary" id="btnRunAutoSelection">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                Kalkulasi Seleksi Ulang
+                            </button>
+                            <button class="btn btn-glass" onclick="navigateTo('pengumuman')">
+                                Publikasikan Hasil ➔
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Jalur Seleksi Tabs -->
+                    <div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <button class="btn btn-glass seleksi-tab active" data-jalur="Semua">Semua Jalur</button>
+                        <button class="btn btn-glass seleksi-tab" data-jalur="Zonasi">Zonasi (Jarak & Nilai)</button>
+                        <button class="btn btn-glass seleksi-tab" data-jalur="Prestasi">Prestasi (Rapor & Kejuaraan)</button>
+                        <button class="btn btn-glass seleksi-tab" data-jalur="Afirmasi">Afirmasi (KIP / PKH)</button>
+                        <button class="btn btn-glass seleksi-tab" data-jalur="Perpindahan">Perpindahan Tugas Orang Tua</button>
+                    </div>
+
+                    <!-- Table Ranking -->
+                    <div class="table-card glass-card">
+                        <div class="table-responsive">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Nama Lengkap Siswa</th>
+                                        <th>Jalur</th>
+                                        <th>Jarak Domisili</th>
+                                        <th>Skor Seleksi</th>
+                                        <th>Status Berkas</th>
+                                        <th>Hasil Seleksi</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="seleksiTableBody">
+                                    <!-- Injected by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 5: PENGUMUMAN STATUS KELULUSAN -->
+                <section id="view-pengumuman" class="view-section">
+                    <div class="page-header">
+                        <div class="page-header-title">
+                            <h1>Pengumuman Kelulusan PPDB</h1>
+                            <p>Hasil kelulusan resmi penerimaan siswa baru dan penerbitan Surat Keterangan Lulus (SKL).</p>
+                        </div>
+                    </div>
+
+                    <div class="filter-toolbar">
+                        <div class="search-input-box" style="max-width: 400px;">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            <input type="text" id="pengumumanSearchInput" placeholder="Cari NISN, nama, atau nomor pendaftaran...">
+                        </div>
+                    </div>
+
+                    <div class="table-card glass-card">
+                        <div class="table-responsive">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>No. Pendaftaran</th>
+                                        <th>Nama Calon Siswa</th>
+                                        <th>Asal Sekolah</th>
+                                        <th>Jalur</th>
+                                        <th>Status Kelulusan</th>
+                                        <th>Dokumen Resmi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pengumumanTableBody">
+                                    <!-- Injected by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: LAPORAN PPDB / DETAIL CETAK -->
+                <section id="view-laporan" class="view-section">
+                    <!-- Kop Surat Resmi (Dicetak standar dinas) -->
+                    <div class="print-only-header" style="display: none;">
+                        <h2>PEMERINTAH PROVINSI DAERAH KHUSUS IBUKOTA JAKARTA</h2>
+                        <h3>DINAS PENDIDIKAN DAN KEBUDAYAAN</h3>
+                        <h2>SMAN 01 NUSANTARA JAKARTA</h2>
+                        <p>NPSN: 20101234 • Jl. Medan Merdeka Barat No. 10, Jakarta Pusat 10110 • Telp: (021) 3456789</p>
+                        <p style="margin-top: 10px; font-weight: bold; font-size: 13pt; text-decoration: underline;">
+                            LAPORAN HASIL PENERIMAAN PESERTA DIDIK BARU (PPDB) T.A. 2026/2027
+                        </p>
+                    </div>
+
+                    <div class="page-header">
+                        <div class="page-header-title">
+                            <h1>Laporan & Rekapitulasi PPDB</h1>
+                            <p>Laporan rangkuman resmi pendaftar, hasil seleksi per jalur, dan daftar calon siswa yang dinyatakan diterima (siap cetak / ekspor).</p>
+                        </div>
+                        <div class="page-header-actions">
+                            <button class="btn btn-primary" id="btnPrintLaporan">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                Cetak Laporan (PDF / Print)
+                            </button>
+                            <button class="btn btn-glass" id="btnCSVLaporan">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                Ekspor CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Statistik Laporan -->
+                    <div class="metrics-grid" style="margin-bottom: 24px;">
+                        <div class="metric-card total glass-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Total Pendaftar Masuk</span>
+                                <div class="metric-icon-box">📊</div>
+                            </div>
+                            <div id="laporanTotalPendaftar" class="metric-value">35</div>
+                            <div class="metric-subtitle">Seluruh berkas terdaftar</div>
+                        </div>
+
+                        <div class="metric-card verified glass-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Daya Tampung Kuota</span>
+                                <div class="metric-icon-box">🏛️</div>
+                            </div>
+                            <div id="laporanTotalKuota" class="metric-value">300</div>
+                            <div class="metric-subtitle">Kapasitas 4 jalur PPDB</div>
+                        </div>
+
+                        <div class="metric-card accepted glass-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Calon Siswa Diterima</span>
+                                <div class="metric-icon-box">🎓</div>
+                            </div>
+                            <div id="laporanTotalDiterima" class="metric-value">25</div>
+                            <div class="metric-subtitle">Lolos passing grade seleksi</div>
+                        </div>
+
+                        <div class="metric-card pending glass-card">
+                            <div class="metric-header">
+                                <span class="metric-title">Cadangan / Menunggu</span>
+                                <div class="metric-icon-box">⏳</div>
+                            </div>
+                            <div id="laporanTotalCadangan" class="metric-value">10</div>
+                            <div class="metric-subtitle">Menanti daftar ulang</div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel 1: Rekapitulasi per Jalur -->
+                    <div class="table-card glass-card" style="margin-bottom: 24px;">
+                        <div style="padding: 20px 24px; border-bottom: 1px solid var(--glass-border);">
+                            <h3 style="font-size: 16px;">📊 1. Rekapitulasi Penerimaan & Kuota per Jalur Seleksi</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th>Jalur Pendaftaran</th>
+                                        <th>Kuota Daya Tampung</th>
+                                        <th>Total Pendaftar</th>
+                                        <th>Terverifikasi</th>
+                                        <th>Diterima (Lulus)</th>
+                                        <th>Cadangan</th>
+                                        <th>Persentase Keterisian</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="laporanRekapTableBody">
+                                    <!-- Injected by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tabel 2: Daftar Calon Siswa Diterima -->
+                    <div class="table-card glass-card" style="margin-bottom: 24px;">
+                        <div style="padding: 20px 24px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;">
+                            <h3 style="font-size: 16px;">🎓 2. Rincian Calon Siswa yang Dinyatakan DITERIMA (LULUS)</h3>
+                            <span id="laporanDiterimaCount" style="font-size: 12px; color: var(--accent-cyan); font-weight: 600;">25 Siswa Diterima</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="glass-table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>No. Pendaftaran</th>
+                                        <th>Nama Calon Siswa</th>
+                                        <th>NISN</th>
+                                        <th>Asal Sekolah</th>
+                                        <th>Jalur</th>
+                                        <th>Skor Akhir</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="laporanDiterimaTableBody">
+                                    <!-- Injected by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Blok Pengesahan Resmi (Muncul saat Dicetak / Preview) -->
+                    <div class="print-signatures" style="display: none;">
+                        <div class="sign-box">
+                            <p>Mengetahui,<br>Ketua Panitia PPDB</p>
+                            <div class="sign-space"></div>
+                            <p style="font-weight: bold; text-decoration: underline;">Hj. Ratna Indrayani, S.Pd.</p>
+                            <p style="font-size: 10pt;">NIP. 19780514 200501 2 004</p>
+                        </div>
+                        <div class="sign-box">
+                            <p>Jakarta, <span class="print-date-today">-</span><br>Kepala SMAN 01 Nusantara</p>
+                            <div class="sign-space"></div>
+                            <p style="font-weight: bold; text-decoration: underline;">Dr. H. Bambang Sujarwo, M.Pd.</p>
+                            <p style="font-size: 10pt;">NIP. 19680312 199303 1 002</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 7: PENGATURAN -->
+                <section id="view-pengaturan" class="view-section">
+                    <div class="page-header">
+                        <div class="page-header-title">
+                            <h1>Pengaturan Sistem PPDB</h1>
+                            <p>Konfigurasi daya tampung kuota, identitas sekolah, periode jadwal, serta backup/restore data.</p>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px;">
+                        <!-- Form Kuota -->
+                        <div class="glass-card" style="padding: 24px;">
+                            <h3 style="font-size: 17px; margin-bottom: 16px;">⚙️ Alokasi Kuota Jalur Penerimaan</h3>
+                            <form id="formQuotas">
+                                <div class="form-group">
+                                    <label class="form-label" for="setQuotaZonasi">Kuota Jalur Zonasi (Siswa)</label>
+                                    <input type="number" id="setQuotaZonasi" class="form-control" required min="1">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="setQuotaPrestasi">Kuota Jalur Prestasi (Siswa)</label>
+                                    <input type="number" id="setQuotaPrestasi" class="form-control" required min="1">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="setQuotaAfirmasi">Kuota Jalur Afirmasi (Siswa)</label>
+                                    <input type="number" id="setQuotaAfirmasi" class="form-control" required min="1">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="setQuotaMutasi">Kuota Perpindahan Tugas (Siswa)</label>
+                                    <input type="number" id="setQuotaMutasi" class="form-control" required min="1">
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                    Simpan Perubahan Kuota
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Form Profil Sekolah -->
+                        <div class="glass-card" style="padding: 24px;">
+                            <h3 style="font-size: 17px; margin-bottom: 16px;">🏛️ Informasi Profil Satuan Pendidikan</h3>
+                            <form id="formSettings">
+                                <div class="form-group">
+                                    <label class="form-label" for="setNamaSekolah">Nama Satuan Pendidikan</label>
+                                    <input type="text" id="setNamaSekolah" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="setNpsn">Nomor Pokok Sekolah Nasional (NPSN)</label>
+                                    <input type="text" id="setNpsn" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="setAlamat">Alamat Lengkap</label>
+                                    <input type="text" id="setAlamat" class="form-control" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="setTelepon">Telepon</label>
+                                        <input type="text" id="setTelepon" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="setEmail">Email Resmi</label>
+                                        <input type="email" id="setEmail" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="setKepsek">Nama Kepala Sekolah</label>
+                                        <input type="text" id="setKepsek" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="setNipKepsek">NIP Kepala Sekolah</label>
+                                        <input type="text" id="setNipKepsek" class="form-control">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                    Simpan Profil Sekolah
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Backup & Reset Data -->
+                        <div class="glass-card" style="padding: 24px; grid-column: 1 / -1;">
+                            <h3 style="font-size: 17px; margin-bottom: 16px;">💾 Manajemen & Pemulihan Basis Data (LocalStorage)</h3>
+                            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">
+                                Seluruh data pendaftar, hasil verifikasi, dan kuota disimpan di dalam <strong>LocalStorage peramban Anda</strong>. Anda dapat mengunduh salinan cadangan JSON atau mengembalikannya kapan saja.
+                            </p>
+                            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                                <button type="button" id="btnBackupJSON" class="btn btn-glass">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                    Unduh Cadangan Database (.json)
+                                </button>
+
+                                <label class="btn btn-glass" style="cursor: pointer;">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                    Pulihkan Database dari JSON
+                                    <input type="file" id="inputRestoreJSON" accept=".json" style="display: none;">
+                                </label>
+
+                                <button type="button" id="btnResetDefault" class="btn btn-danger" style="margin-left: auto;">
+                                    ⚠️ Reset ke 35 Mock Data Awal
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ====================================================================
+         MODALS COLLECTION
+         ==================================================================== -->
+
+    <!-- Modal 1: Tambah / Edit Calon Siswa -->
+    <div id="modalStudentForm" class="modal-backdrop">
+        <div class="modal-dialog lg">
+            <div class="modal-header">
+                <h3 id="modalStudentFormTitle" class="modal-title">Tambah Calon Siswa Baru</h3>
+                <button type="button" class="modal-close-btn" onclick="closeModal('modalStudentForm')">&times;</button>
+            </div>
+            <form id="formStudentModal">
+                <div class="modal-body">
+                    <h4 style="font-size: 14px; color: var(--accent-cyan); margin-bottom: 12px; text-transform: uppercase;">1. Data Identitas Pribadi</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="inputNama">Nama Lengkap Siswa *</label>
+                            <input type="text" id="inputNama" class="form-control" required placeholder="Contoh: Andi Pratama">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="inputJk">Jenis Kelamin *</label>
+                            <select id="inputJk" class="form-control" required>
+                                <option value="Laki-laki">Laki-laki</option>
+                                <option value="Perempuan">Perempuan</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="inputNisn">NISN (10 Digit) *</label>
+                            <input type="text" id="inputNisn" class="form-control" required placeholder="0081234567" maxlength="10">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="inputNik">NIK (16 Digit)</label>
+                            <input type="text" id="inputNik" class="form-control" placeholder="3171012304080001" maxlength="16">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="inputTempatLahir">Tempat Lahir</label>
+                            <input type="text" id="inputTempatLahir" class="form-control" placeholder="Jakarta">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="inputTanggalLahir">Tanggal Lahir</label>
+                            <input type="date" id="inputTanggalLahir" class="form-control">
+                        </div>
+                    </div>
+
+                    <h4 style="font-size: 14px; color: var(--accent-cyan); margin: 18px 0 12px; text-transform: uppercase;">2. Data Akademik & Pendaftaran</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="inputAsalSekolah">Asal Sekolah (SMP / MTs) *</label>
+                            <input type="text" id="inputAsalSekolah" class="form-control" required placeholder="SMP Negeri 1 Jakarta">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="inputJalur">Jalur Pendaftaran *</label>
+                            <select id="inputJalur" class="form-control" required>
+                                <option value="Zonasi">Zonasi</option>
+                                <option value="Prestasi">Prestasi</option>
+                                <option value="Afirmasi">Afirmasi</option>
+                                <option value="Perpindahan">Perpindahan Tugas Orang Tua</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="inputJarak">Jarak Rumah ke Sekolah (Meter)</label>
+                            <input type="number" id="inputJarak" class="form-control" placeholder="500" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="inputNilaiRapor">Nilai Rata-rata Rapor (0 - 100) *</label>
+                            <input type="number" id="inputNilaiRapor" class="form-control" step="0.01" min="0" max="100" required placeholder="88.50">
+                        </div>
+                        <div class="form-group" id="inputNilaiPrestasiGroup" style="display: none;">
+                            <label class="form-label" for="inputNilaiPrestasi">Bobot Sertifikat Prestasi (0 - 10)</label>
+                            <input type="number" id="inputNilaiPrestasi" class="form-control" step="0.5" min="0" max="10" placeholder="5.0">
+                        </div>
+                    </div>
+
+                    <h4 style="font-size: 14px; color: var(--accent-cyan); margin: 18px 0 12px; text-transform: uppercase;">3. Kontak & Orang Tua</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="inputTelepon">Nomor WhatsApp / HP</label>
+                            <input type="text" id="inputTelepon" class="form-control" placeholder="081234567890">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="inputNamaOrtu">Nama Orang Tua / Wali</label>
+                            <input type="text" id="inputNamaOrtu" class="form-control" placeholder="Nama Bpk / Ibu">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="inputPekerjaanOrtu">Pekerjaan</label>
+                            <input type="text" id="inputPekerjaanOrtu" class="form-control" placeholder="PNS / Swasta / Wiraswasta">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="inputAlamat">Alamat Tempat Tinggal Sesuai KK</label>
+                        <textarea id="inputAlamat" class="form-control" rows="2" placeholder="Jl. Teuku Umar No. 12, Menteng, Jakarta Pusat"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-glass" onclick="closeModal('modalStudentForm')">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Calon Siswa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Detail Lengkap Calon Siswa -->
+    <div id="modalDetailStudent" class="modal-backdrop">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">Profil Detail Calon Siswa</h3>
+                <button type="button" class="modal-close-btn" onclick="closeModal('modalDetailStudent')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--glass-border-light);">
+                    <div style="width: 56px; height: 56px; border-radius: var(--radius-md); background: linear-gradient(135deg, #3b82f6, #06b6d4); display: flex; align-items: center; justify-content: center; font-size: 26px;">
+                        🧑‍🎓
+                    </div>
+                    <div>
+                        <h3 id="detailNama" style="font-size: 18px; color: #fff;">-</h3>
+                        <div style="font-size: 12px; color: var(--text-muted);">
+                            No. Pendaftaran: <span id="detailNoDaftar" style="font-weight: 700; color: #93c5fd;">-</span> • NISN: <span id="detailNisn">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 13px;">
+                    <div><span style="color: var(--text-muted);">NIK:</span> <strong id="detailNik" style="color: #fff;">-</strong></div>
+                    <div><span style="color: var(--text-muted);">Jenis Kelamin:</span> <strong id="detailJk" style="color: #fff;">-</strong></div>
+                    <div><span style="color: var(--text-muted);">Tempat, Tgl Lahir:</span> <strong id="detailTtl" style="color: #fff;">-</strong></div>
+                    <div><span style="color: var(--text-muted);">Asal Sekolah:</span> <strong id="detailAsalSekolah" style="color: #fff;">-</strong></div>
+                    <div><span style="color: var(--text-muted);">Jalur PPDB:</span> <span id="detailJalur" class="badge">-</span></div>
+                    <div><span style="color: var(--text-muted);">Jarak ke Sekolah:</span> <strong id="detailJarak" style="color: #fff;">-</strong></div>
+                    <div><span style="color: var(--text-muted);">Nilai Rapor:</span> <strong id="detailNilaiRapor" style="color: #93c5fd;">-</strong></div>
+                    <div><span style="color: var(--text-muted);">Nilai Prestasi:</span> <strong id="detailNilaiPrestasi" style="color: #fbbf24;">-</strong></div>
+                    <div><span style="color: var(--text-muted);">Skor Akhir:</span> <strong id="detailSkorAkhir" style="color: #60a5fa; font-size: 16px;">-</strong></div>
+                    <div><span style="color: var(--text-muted);">Status Berkas:</span> <span id="detailStatusVerif">-</span></div>
+                    <div><span style="color: var(--text-muted);">Status Seleksi:</span> <span id="detailStatusSeleksi">-</span></div>
+                    <div><span style="color: var(--text-muted);">No. Telepon/WA:</span> <strong id="detailTelepon" style="color: #fff;">-</strong></div>
+                    <div style="grid-column: 1 / -1;"><span style="color: var(--text-muted);">Orang Tua / Pekerjaan:</span> <strong id="detailOrtu" style="color: #fff;">-</strong></div>
+                    <div style="grid-column: 1 / -1;"><span style="color: var(--text-muted);">Alamat Domisili:</span> <div id="detailAlamat" style="color: #fff; margin-top: 4px;">-</div></div>
+                    <div style="grid-column: 1 / -1;"><span style="color: var(--text-muted);">Catatan Verifikasi:</span> <div id="detailCatatanVerif" style="color: #94a3b8; font-style: italic; margin-top: 4px;">-</div></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-glass" onclick="closeModal('modalDetailStudent')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Verifikasi Berkas (Sesuai Konsep Brief) -->
+    <div id="modalVerifikasi" class="modal-backdrop">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title">VERIFIKASI PENDAFTAR</h3>
+                <button type="button" class="modal-close-btn" onclick="closeModal('modalVerifikasi')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="verification-candidate-card">
+                    <div class="candidate-summary">
+                        <h3 id="verifCandidateName">Andi Saputra</h3>
+                        <p id="verifCandidateMeta">NISN: 001234 • SMPN 1 Jakarta</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <span id="verifCandidateJalur" class="badge badge-zonasi">Zonasi</span>
+                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">
+                            Skor: <strong id="verifCandidateSkor" style="color: #fff;">88.50</strong> • <span id="verifCandidateJarak">450 meter</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="doc-checklist">
+                    <div class="doc-item">
+                        <div class="doc-info">
+                            <div class="doc-icon">📄</div>
+                            <div>
+                                <div class="doc-name">Kartu Keluarga (KK)</div>
+                                <div class="doc-status-text">Wajib berdomisili minimal 1 tahun</div>
+                            </div>
+                        </div>
+                        <div class="doc-actions">
+                            <button type="button" class="btn btn-glass btn-sm" onclick="openDocPreview('kk')">Lihat Berkas</button>
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="checkbox" id="checkKK" style="width: 18px; height: 18px; accent-color: var(--accent-emerald);">
+                                <span style="font-size: 12px; font-weight: 600; color: #34d399;">Valid</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="doc-item">
+                        <div class="doc-info">
+                            <div class="doc-icon">📄</div>
+                            <div>
+                                <div class="doc-name">Akta Kelahiran</div>
+                                <div class="doc-status-text">Kesesuaian tanggal lahir & nama</div>
+                            </div>
+                        </div>
+                        <div class="doc-actions">
+                            <button type="button" class="btn btn-glass btn-sm" onclick="openDocPreview('akta')">Lihat Berkas</button>
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="checkbox" id="checkAkta" style="width: 18px; height: 18px; accent-color: var(--accent-emerald);">
+                                <span style="font-size: 12px; font-weight: 600; color: #34d399;">Valid</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="doc-item">
+                        <div class="doc-info">
+                            <div class="doc-icon">📄</div>
+                            <div>
+                                <div class="doc-name">Ijazah / SKL Asli</div>
+                                <div class="doc-status-text">Surat Keterangan Lulus SMP/MTs</div>
+                            </div>
+                        </div>
+                        <div class="doc-actions">
+                            <button type="button" class="btn btn-glass btn-sm" onclick="openDocPreview('skl')">Lihat Berkas</button>
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="checkbox" id="checkSKL" style="width: 18px; height: 18px; accent-color: var(--accent-emerald);">
+                                <span style="font-size: 12px; font-weight: 600; color: #34d399;">Valid</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="doc-item">
+                        <div class="doc-info">
+                            <div class="doc-icon">📄</div>
+                            <div>
+                                <div class="doc-name">Kartu Identitas Orang Tua / KTP</div>
+                                <div class="doc-status-text">Kesesuaian NIK orang tua siswa</div>
+                            </div>
+                        </div>
+                        <div class="doc-actions">
+                            <button type="button" class="btn btn-glass btn-sm" onclick="openDocPreview('ktp')">Lihat Berkas</button>
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="checkbox" id="checkKTP" style="width: 18px; height: 18px; accent-color: var(--accent-emerald);">
+                                <span style="font-size: 12px; font-weight: 600; color: #34d399;">Valid</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="doc-item" id="groupCheckPrestasi">
+                        <div class="doc-info">
+                            <div class="doc-icon">🏆</div>
+                            <div>
+                                <div class="doc-name">Sertifikat Kejuaraan / Prestasi</div>
+                                <div class="doc-status-text">Piagam resmi berjenjang</div>
+                            </div>
+                        </div>
+                        <div class="doc-actions">
+                            <button type="button" class="btn btn-glass btn-sm" onclick="openDocPreview('prestasi')">Lihat Berkas</button>
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="checkbox" id="checkPrestasi" style="width: 18px; height: 18px; accent-color: var(--accent-emerald);">
+                                <span style="font-size: 12px; font-weight: 600; color: #34d399;">Valid</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="verifCatatanInput">Catatan Panitia Verifikator (Wajib diisi jika ditolak):</label>
+                    <textarea id="verifCatatanInput" class="form-control" rows="2" placeholder="Catatan keabsahan atau alasan jika berkas ditolak..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <button type="button" class="btn btn-danger" onclick="handleVerifikasiSubmit(false)">
+                    ✕ TOLAK BERKAS
+                </button>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-glass" onclick="closeModal('modalVerifikasi')">Batal</button>
+                    <button type="button" class="btn btn-success" onclick="handleVerifikasiSubmit(true)">
+                        ✓ TERIMA BERKAS
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Pratinjau Dokumen Berkas -->
+    <div id="modalDocPreview" class="modal-backdrop">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="docPreviewModalTitle" class="modal-title">Pratinjau Berkas Dokumen</h3>
+                <button type="button" class="modal-close-btn" onclick="closeModal('modalDocPreview')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="doc-preview-box">
+                    <div style="font-size: 48px; margin-bottom: 12px;">📑</div>
+                    <h4 style="color: #fff; margin-bottom: 6px;">Simulasi Pratinjau Dokumen Unggahan</h4>
+                    <p style="font-size: 13px;">Format: PDF Digital (Scan Warna Beresolusi Tinggi)</p>
+                    <div style="margin-top: 16px; padding: 12px; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); font-size: 12px; color: #34d399;">
+                        ✓ Tanda tangan & cap stempel basah / barcode QR terdeteksi sah.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-glass" onclick="closeModal('modalDocPreview')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5: Cetak Surat Keterangan Lulus (SKL) -->
+    <div id="modalCetakCert" class="modal-backdrop">
+        <div class="modal-dialog lg" style="max-height: 95vh;">
+            <div class="modal-header no-print">
+                <h3 class="modal-title">Pratinjau Surat Bukti Kelulusan PPDB</h3>
+                <button type="button" class="modal-close-btn" onclick="closeModal('modalCetakCert')">&times;</button>
+            </div>
+            <div class="modal-body" style="background: #334155; padding: 24px;">
+                <div id="certificateRenderContainer">
+                    <!-- Certificate HTML injected by JavaScript -->
+                </div>
+            </div>
+            <div class="modal-footer no-print">
+                <button type="button" class="btn btn-glass" onclick="closeModal('modalCetakCert')">Tutup</button>
+                <button type="button" class="btn btn-primary" onclick="triggerBrowserPrint()">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    Cetak Dokumen Sekarang (Ctrl+P)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 6: Konfirmasi Hapus Siswa (JavaScript Interaktif) -->
+    <div id="modalConfirmDelete" class="modal-backdrop">
+        <div class="modal-dialog" style="max-width: 480px;">
+            <div class="modal-header" style="border-bottom: 1px solid rgba(244, 63, 94, 0.2);">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(244, 63, 94, 0.15); display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fb7185;">
+                        🗑️
+                    </div>
+                    <h3 class="modal-title" style="color: #fb7185; font-size: 16px;">Konfirmasi Hapus Data Siswa</h3>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="closeModal('modalConfirmDelete')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+                    Apakah Anda yakin ingin menghapus data calon siswa berikut dari sistem PPDB?
+                </p>
+                <div id="deleteStudentDetailBox" style="padding: 16px; background: rgba(244, 63, 94, 0.08); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: var(--radius-md); margin-bottom: 14px;">
+                    <div id="deleteStudentName" style="font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px;">
+                        -
+                    </div>
+                    <div id="deleteStudentMeta" style="font-size: 12px; color: #fda4af;">
+                        -
+                    </div>
+                </div>
+                <div style="font-size: 12px; color: var(--text-subtle); display: flex; align-items: center; gap: 6px;">
+                    <span>⚠️</span>
+                    <span>Tindakan ini permanen dan akan langsung memperbarui LocalStorage.</span>
+                </div>
+            </div>
+            <div class="modal-footer" style="background: rgba(15, 23, 42, 0.4);">
+                <button type="button" class="btn btn-glass" onclick="closeModal('modalConfirmDelete')">Batal</button>
+                <button type="button" id="btnConfirmDeleteStudent" class="btn btn-danger" style="display: flex; align-items: center; gap: 8px;">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    Ya, Hapus Permanen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="js/mock-data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>

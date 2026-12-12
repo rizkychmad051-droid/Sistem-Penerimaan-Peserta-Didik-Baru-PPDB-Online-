@@ -1,0 +1,10 @@
+{
+  "name": "web-ppdb",
+  "version": "1.0.0",
+  "description": "Sistem Informasi PPDB Online dengan Backend Node.js & SQLite",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "dev": "node --no-warnings server.js --open"
+  }
+}

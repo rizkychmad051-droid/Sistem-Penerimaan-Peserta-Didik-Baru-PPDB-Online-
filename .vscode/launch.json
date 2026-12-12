@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Jalankan Web PPDB + Database (Chrome)",
+            "type": "chrome",
+            "request": "launch",
+            "url": "http://localhost:8080",
+            "webRoot": "${workspaceFolder}",
+            "preLaunchTask": "Jalankan Server PPDB (Backend + Database + Frontend)"
+        },
+        {
+            "name": "Jalankan Web PPDB + Database (Microsoft Edge)",
+            "type": "msedge",
+            "request": "launch",
+            "url": "http://localhost:8080",
+            "webRoot": "${workspaceFolder}",
+            "preLaunchTask": "Jalankan Server PPDB (Backend + Database + Frontend)"
+        }
+    ]
+}
